@@ -1,0 +1,2 @@
+# AI 開發交接入口
+每次接手先讀 PROJECT_CONTEXT.md、CURRENT_STATUS.md、DESIGN_RULES.md、CHANGELOG.md，再檢查 main 實際程式及最新提交。使用繁體中文。只修改使用者指定項目，保留既有功能、素材、權限及回復能力。先獨立預覽、測試，獲確認才正式部署；不可假稱已完成或已上線。每次重要修改同步更新 CURRENT_STATUS.md 及 CHANGELOG.md，記錄日期、版本、commit、測試、部署、待辦與已知問題。公開 repo 不得保存密碼、token、私密資料、內部授權識別碼或敏感規則細節。實際程式優先於歷史摘要；矛盾時核實。
