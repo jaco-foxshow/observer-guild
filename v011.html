@@ -1,12 +1,1 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>觀察者公會 V0.11.2 預覽</title><body><p id="status">載入公會…</p><script>
-(async()=>{
-try {
- const [base,ext]=await Promise.all([fetch('./index.html',{cache:'no-store'}),fetch('./guild-v011.js',{cache:'no-store'})]);
- if(!base.ok||!ext.ok)throw Error('版本檔案未就緒');
- const source=await base.text(),addon=await ext.text(),marker='render();login();resumeSession();';
- if(!source.includes(marker))throw Error('基礎版本不相容');
- const html=source.replace(marker,()=>addon+'\n'+marker).replaceAll('V0.10.1','V0.11.2 預覽');
- document.open();document.write(html);document.close();
-}catch(e){document.getElementById('status').textContent='無法載入：'+e.message;}
-})();
-</script></body></html>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./"><title>觀察者公會 V0.11.2</title><a href="./">前往正式版</a></html>
