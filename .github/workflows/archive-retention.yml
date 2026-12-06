@@ -1,0 +1,45 @@
+name: Weekly archive retention
+on:
+  schedule:
+    - cron: '0 20 * * 0'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Actually remove expired archive entries (otherwise dry run)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: archive-retention
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Firebase SDK
+        run: npm install --no-save --ignore-scripts firebase-admin@13
+      - name: Prune expired archive records
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.ARCHIVE_FIREBASE_CREDENTIALS }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          set -eu
+          if [ -z "$FIREBASE_CREDENTIALS" ]; then
+            echo "::error::Missing ARCHIVE_FIREBASE_CREDENTIALS secret"
+            exit 1
+          fi
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/archive-credentials.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$FIREBASE_CREDENTIALS" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          if [ "$APPLY" = "true" ]; then
+            node scripts/prune-archive.mjs --apply
+          else
+            node scripts/prune-archive.mjs
+          fi
