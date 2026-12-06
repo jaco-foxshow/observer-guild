@@ -1,0 +1,109 @@
+{
+  "guildV11": {
+    ".read": "(auth != null && (auth.uid === 'r5m8tcUZGXeI3xysPxk9rncLt0n2' || auth.uid === 'r8adRM7gRYcFxMfjVt9ABs1hkJU2' || auth.uid === '5L4SvWHjJ3hUm6xMdOrj1dKRYjp1'))",
+    ".write": "(auth != null && (auth.uid === 'r5m8tcUZGXeI3xysPxk9rncLt0n2' || auth.uid === 'r8adRM7gRYcFxMfjVt9ABs1hkJU2' || auth.uid === '5L4SvWHjJ3hUm6xMdOrj1dKRYjp1'))",
+    "ready": {
+      ".read": "auth != null",
+      ".validate": "newData.val() === true"
+    },
+    "aliases": {
+      ".read": "auth != null",
+      "$uid": {
+        ".validate": "newData.isString() && newData.val().length <= 40"
+      }
+    },
+    "revoked": {
+      ".read": "auth != null",
+      "$uid": {
+        ".validate": "newData.val() === true"
+      }
+    },
+    "access": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.val() === 'none' || newData.val() === 'read' || newData.val() === 'edit'"
+      }
+    },
+    "stock": {
+      ".read": "(auth != null && (auth.uid === 'r5m8tcUZGXeI3xysPxk9rncLt0n2' || auth.uid === 'r8adRM7gRYcFxMfjVt9ABs1hkJU2' || auth.uid === '5L4SvWHjJ3hUm6xMdOrj1dKRYjp1')) || ((auth != null && root.child('guildV09/profiles').child(auth.uid).exists() && !root.child('guildV11/revoked').child(auth.uid).exists()) && (root.child('guildV11/access').child(auth.uid).val() === 'read' || root.child('guildV11/access').child(auth.uid).val() === 'edit'))",
+      "$slot": {
+        ".write": "(auth != null && root.child('guildV09/profiles').child(auth.uid).exists() && !root.child('guildV11/revoked').child(auth.uid).exists()) && root.child('guildV11/access').child(auth.uid).val() === 'edit' && newData.exists()",
+        ".validate": "$slot.matches(/^([0-9]|1[0-5])$/) && newData.isString()"
+      }
+    },
+    "tasks": {
+      "$id": {
+        ".read": "(auth != null && (auth.uid === 'r5m8tcUZGXeI3xysPxk9rncLt0n2' || auth.uid === 'r8adRM7gRYcFxMfjVt9ABs1hkJU2' || auth.uid === '5L4SvWHjJ3hUm6xMdOrj1dKRYjp1')) || (((auth != null && root.child('guildV09/profiles').child(auth.uid).exists() && !root.child('guildV11/revoked').child(auth.uid).exists()) && root.child('guildV09/codes').child(auth.uid).isString() && root.child('guildV09/codes').child(auth.uid).val().matches(/^O-(00[1-9]|0[1-9][0-9]|100)$/)) && data.child('acl').child(auth.uid).val() === true)",
+        ".write": "(auth != null && (auth.uid === 'r5m8tcUZGXeI3xysPxk9rncLt0n2' || auth.uid === 'r8adRM7gRYcFxMfjVt9ABs1hkJU2' || auth.uid === '5L4SvWHjJ3hUm6xMdOrj1dKRYjp1')) || (((auth != null && root.child('guildV09/profiles').child(auth.uid).exists() && !root.child('guildV11/revoked').child(auth.uid).exists()) && root.child('guildV09/codes').child(auth.uid).isString() && root.child('guildV09/codes').child(auth.uid).val().matches(/^O-(00[1-9]|0[1-9][0-9]|100)$/)) && newData.exists() && ((!data.exists() && newData.child('acl').child(auth.uid).val() === true) || (data.exists() && data.child('acl').child(auth.uid).val() === true && newData.child('acl').val() === data.child('acl').val())))",
+        ".validate": "$id.matches(/^[0-9]+$/) && newData.hasChildren(['title','body','start','end','notes','closed','progress']) && newData.child('progress').isNumber()",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "body": {
+          ".validate": "newData.isString()"
+        },
+        "start": {
+          ".validate": "newData.isString()"
+        },
+        "end": {
+          ".validate": "newData.isString()"
+        },
+        "notes": {
+          ".validate": "newData.isString()"
+        },
+        "closed": {
+          ".validate": "newData.isBoolean()"
+        },
+        "progress": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "steps": {
+          "$i": {
+            ".validate": "newData.hasChildren(['t','done'])",
+            "t": {
+              ".validate": "newData.isString()"
+            },
+            "done": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "acl": {
+          "$uid": {
+            ".validate": "newData.val() === true && ((auth != null && (auth.uid === 'r5m8tcUZGXeI3xysPxk9rncLt0n2' || auth.uid === 'r8adRM7gRYcFxMfjVt9ABs1hkJU2' || auth.uid === '5L4SvWHjJ3hUm6xMdOrj1dKRYjp1')) || $uid === auth.uid || (data.exists() && newData.val() === data.val()))"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "index": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "((auth != null && root.child('guildV09/profiles').child(auth.uid).exists() && !root.child('guildV11/revoked').child(auth.uid).exists()) && root.child('guildV09/codes').child(auth.uid).isString() && root.child('guildV09/codes').child(auth.uid).val().matches(/^O-(00[1-9]|0[1-9][0-9]|100)$/)) && newData.exists() && newData.parent().parent().child('tasks').child($id).child('acl').child(auth.uid).val() === true && newData.child('progress').val() === newData.parent().parent().child('tasks').child($id).child('progress').val()",
+        ".validate": "$id.matches(/^[0-9]+$/) && newData.hasChild('progress')",
+        "progress": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "revision": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "secrets": {
+      "$id": {
+        ".validate": "newData.isString()"
+      }
+    },
+    "$other": {
+      ".validate": false
+    }
+  }
+}
