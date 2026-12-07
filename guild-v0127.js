@@ -29,3 +29,21 @@ v12Style.textContent+='#r34-pv{height:auto!important;min-height:0!important;over
 const r127IGOriginal=v124Instagram;
 v124Instagram=function(x){const target=$('v12-media-'+x.id);if(!target||!target.closest('.v12-gallery'))return r127IGOriginal(x);try{const p=v12Parse('igpost',x.url),wrap=document.createElement('div'),frame=document.createElement('iframe'),button=document.createElement('button');wrap.className='r127-ig-thumb';frame.src=p.embed;frame.title='Instagram 縮圖';frame.loading='lazy';frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');button.textContent='放大作品';button.setAttribute('aria-label','放大 Instagram 作品');button.onclick=()=>{v123Lightbox.innerHTML='<button class="close" onclick="v123Lightbox.close()">✕</button><h2>IG 作品</h2><iframe class="r127-ig-full" title="Instagram 作品" src="'+esc(p.embed)+'" allowfullscreen></iframe><p><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">在 Instagram 查看</a></p>';if(!v123Lightbox.open)v123Lightbox.showModal()};wrap.append(frame,button);target.replaceChildren(wrap);const sync=()=>{if(wrap.clientWidth)frame.style.transform='scale('+wrap.clientWidth/360+')'};sync();if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!wrap.isConnected)return ro.disconnect();sync()});ro.observe(wrap);$('modal').addEventListener('close',()=>ro.disconnect(),{once:true})}}catch(e){target.textContent='IG 作品無法載入：'+e.message}};
 async function r127OpenPlayer(){if(!current)return login();if(!v12Player.hidden&&v12Player.querySelector('iframe')){v12MinimizePlayer(false);return}const owner=current.uid;try{const rows=await v11Get('guildV12/resources');if(current?.uid!==owner)return;const items=Object.entries(rows||{}).filter(([id,x])=>/^[A-Za-z0-9_-]{1,80}$/.test(id)&&x?.region==='lounge'&&x.kind==='spotify').map(([id,x])=>({...x,id}));const song=items.find(x=>{try{return !!v12Parse('spotify',x.url).embed}catch(e){return false}})||v12Initial.find(x=>x.kind==='spotify');if(!song)throw Error('目前沒有歌單');v12Items=[...v12Items.filter(x=>x.id!==song.id),song];v12Load(song.id)}catch(e){alert('播放器無法開啟：'+e.message)}}
+
+/* Logout cleanup and compact artwork cards. */
+let r127Leaving=false;
+const r127PlaceOriginal=place;
+place=function(){r127PlaceOriginal();const a=$('avatar');if(!a)return;const show=!!current&&!r127Leaving;a.hidden=!show;a.style.display=show?'':'none';if(!show){a.style.visibility='hidden';a.classList.remove('walking');a.replaceChildren()}};
+const r127RenderOriginal=render;
+render=function(){r127RenderOriginal();if(!current||r127Leaving){const a=$('avatar');a.replaceChildren();a.hidden=true;a.style.display='none';a.style.visibility='hidden';for(const el of liveEls.values())el.remove();liveEls.clear();$('onlineCount').textContent='在線 0 人'}};
+const r127DrawOnlineOriginal=drawOnline;
+drawOnline=function(){if(r127Leaving||!current){for(const el of liveEls.values())el.remove();liveEls.clear();$('onlineCount').textContent='在線 0 人';return}return r127DrawOnlineOriginal()};
+const r127LogoutOriginal=logout;
+logout=async function(){if(signing||!current)return;r127Leaving=true;place();drawOnline();try{await r127LogoutOriginal()}finally{r127Leaving=false;render()}};
+const r127DisconnectOriginal=disconnectCloud;
+disconnectCloud=async function(){const prior=r127Leaving;r127Leaving=true;clearTimeout(timer);walkToken++;place();drawOnline();try{return await r127DisconnectOriginal()}finally{r127Leaving=prior;render()}};
+const r127StopLiveOriginal=stopLive;
+stopLive=async function(){const ref=presenceRef,dbApi=cloud?.dbApi;liveConnected=false;try{if(ref&&dbApi){let timeout;try{await Promise.race([dbApi.remove(ref),new Promise(resolve=>{timeout=setTimeout(resolve,2500)})])}catch(e){console.warn('Presence cleanup retry',e)}finally{clearTimeout(timeout)}}}finally{await r127StopLiveOriginal()}};
+const r127ImageCardOriginal=v123ImageCard;
+v123ImageCard=function(x){const card=r127ImageCardOriginal(x);const t=document.createElement('template');t.innerHTML=card;for(const row of t.content.querySelectorAll('.v12-tools')){for(const b of row.querySelectorAll('button'))if(b.textContent.trim()==='放大')b.remove();if(!row.children.length)row.remove()}return t.innerHTML};
+v12Style.textContent+=' #avatar[hidden]{display:none!important}';
