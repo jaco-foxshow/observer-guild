@@ -97,3 +97,22 @@ function r128Playlists(){return v12Items.filter(x=>x.kind==='spotify'&&x.region=
 function r128PlayerSelector(){const content=v12Player.querySelector('.v12-player-content');if(!content)return;content.querySelector('.r128-playlists')?.remove();const list=r128Playlists(),row=document.createElement('div'),sel=document.createElement('select');row.className='r128-playlists';sel.setAttribute('aria-label','選擇歌單');for(const x of list)sel.add(new Option(x.title,x.id));sel.value=v12PlayingId;sel.onchange=()=>v12Load(sel.value);for(const [dir,label] of [[-1,'◀'],[1,'▶']]){const b=document.createElement('button');b.textContent=label;b.title=dir<0?'上一個歌單':'下一個歌單';b.disabled=list.length<2;b.onclick=()=>{const i=list.findIndex(x=>x.id===v12PlayingId);v12Load(list[(i+dir+list.length)%list.length].id)};if(dir<0)row.append(b,sel);else row.append(b)}content.prepend(row)}
 const r128LoadOriginal=v12Load;v12Load=function(id){r128LoadOriginal(id);if(v12PlayingId===id)r128PlayerSelector()};
 r127OpenPlayer=async function(){if(!current)return login();const owner=current.uid;try{const rows=await v11Get('guildV12/resources');if(current?.uid!==owner)return;const items=Object.entries(rows||{}).filter(([id,x])=>/^[A-Za-z0-9_-]{1,80}$/.test(id)&&x?.region==='lounge'&&x.kind==='spotify').map(([id,x])=>({...x,id}));v12Items=[...v12Items.filter(x=>x.kind!=='spotify'),...items];if(!r128Playlists().length)v12Items.push(v12Initial.find(x=>x.kind==='spotify'));const list=r128Playlists(),song=list.find(x=>x.id===v12PlayingId)||list[0];if(!song)throw Error('目前沒有歌單');v12Load(song.id)}catch(e){alert('播放器無法開啟：'+e.message)}};
+
+/* Puff Tavern external destination: preserve the original illustrated frame. */
+{
+ const tavern=document.querySelectorAll('#world .world-card')[3];
+ if(tavern){
+  tavern.disabled=false;
+  tavern.setAttribute('aria-label','泡芙酒吧（另開網站）');
+  tavern.title='泡芙酒吧｜另開網站';
+  tavern.querySelector('img').alt='泡芙酒吧';
+  const sign=document.createElement('span');
+  sign.className='puff-tavern-sign';
+  sign.textContent='泡芙酒吧';
+  tavern.append(sign);
+  tavern.onclick=()=>window.open('https://pufftavern.com/','_blank','noopener,noreferrer');
+  const style=document.createElement('style');
+  style.textContent='#world .world-card .puff-tavern-sign{position:absolute;left:11%;right:11%;top:82.5%;bottom:4.5%;display:flex;align-items:center;justify-content:center;background:#433747;color:#ffe7b1;font-family:serif;font-size:clamp(8px,1.45vw,22px);font-weight:900;letter-spacing:.075em;line-height:1;white-space:nowrap;text-shadow:1px 2px #211923;pointer-events:none}#world .world-card:has(.puff-tavern-sign){container-type:inline-size}#world .puff-tavern-sign{font-size:11cqw}';
+  document.head.append(style);
+ }
+}
