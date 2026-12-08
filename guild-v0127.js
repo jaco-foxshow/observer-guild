@@ -110,7 +110,7 @@ r127OpenPlayer=async function(){if(!current)return login();const owner=current.u
   sign.className='puff-tavern-sign';
   sign.textContent='泡芙酒吧';
   tavern.append(sign);
-  tavern.onclick=()=>window.open('https://pufftavern.com/','_blank','noopener,noreferrer');
+  const link=document.createElement('a');link.className=tavern.className;link.href='https://pufftavern.com/';link.target='_blank';link.rel='noopener noreferrer';link.title=tavern.title;link.setAttribute('aria-label',tavern.getAttribute('aria-label'));link.append(...tavern.childNodes);tavern.replaceWith(link);
   const style=document.createElement('style');
   style.textContent='#world .world-card .puff-tavern-sign{position:absolute;left:11%;right:11%;top:82.5%;bottom:4.5%;display:flex;align-items:center;justify-content:center;background:#433747;color:#ffe7b1;font-family:serif;font-size:clamp(8px,1.45vw,22px);font-weight:900;letter-spacing:.075em;line-height:1;white-space:nowrap;text-shadow:1px 2px #211923;pointer-events:none}#world .world-card:has(.puff-tavern-sign){container-type:inline-size}#world .puff-tavern-sign{font-size:11cqw}';
   document.head.append(style);
