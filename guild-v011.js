@@ -53,10 +53,44 @@ saveStock=async function(){if(!v11Active)return v11OrigSaveStock();if(!v11EditSt
 const v11OrigMembers=members;
 const v11OrigGrant=grant;
 grant=function(id){if(!admin())return;return v11OrigGrant(id);};
-members=function(){if(!v11Active){v11OrigMembers();if(admin())$('modal').insertAdjacentHTML('beforeend','<p class="muted">倉庫授權須先啟用 V0.11.1 Firebase 協作規則。</p>');return;}if(!admin())return;open('公會名冊',people.map(p=>`<p>${esc(p.name)} ${defaults.some(d=>d.uid===p.uid)?'★ 觀察者':esc(p.code||'旅人')+' <button onclick="grant(\''+p.uid+'\')">編號</button> <button onclick="v11GrantStock(\''+p.uid+'\')">倉庫：'+esc(v11Access[p.uid]||'none')+'</button>'} ${v11Main()?'<button onclick="v11Rename(\''+p.uid+'\')">改名</button> '+(!defaults.some(d=>d.uid===p.uid)?'<button onclick="v11Remove(\''+p.uid+'\')">撤銷角色</button>':''):''}</p>`).join(''));};
+members=function(){if(!v11Active){v11OrigMembers();if(admin())$('modal').insertAdjacentHTML('beforeend','<p class="muted">倉庫授權須先啟用 V0.11.1 Firebase 協作規則。</p>');return;}if(!admin())return;open('公會名冊',people.map(p=>`<p>${esc(p.name)} ${defaults.some(d=>d.uid===p.uid)?'★ 觀察者':esc(p.code||'旅人')+' <button onclick="grant(\''+p.uid+'\')">編號</button> <button onclick="v11GrantStock(\''+p.uid+'\')">倉庫：'+esc(v11Access[p.uid]||'none')+'</button>'} ${v11Main()?'<button onclick="v11Rename(\''+p.uid+'\')">改名</button> '+(!defaults.some(d=>d.uid===p.uid)?'<button onclick="v11Remove(\''+p.uid+'\')">撤銷角色</button>':''):''}</p>`).join('')+(v11Main()?'<p><button id="v141-sync-names" onclick="v141SyncAll()">同步街機名稱</button></p>':''));};
 async function v11GrantStock(id){if(!admin())return;const p=people.find(x=>x.uid===id);if(!p||defaults.some(d=>d.uid===id)||v11Revoked[id])return;open('倉庫許可・'+esc(p.name),'<select id="v11access"><option value="none">不開放</option><option value="read">僅閱讀</option><option value="edit">可編輯</option></select><button onclick="v11SaveAccess(\''+id+'\')">保存</button>');$('v11access').value=v11Access[id]||'none';}
 async function v11SaveAccess(id){if(!admin()||defaults.some(d=>d.uid===id)||v11Revoked[id])return;try{const value=$('v11access').value;if(!['none','read','edit'].includes(value))throw Error('無效權限');await v11Set('guildV11/access/'+id,value);v11Access[id]=value;members();}catch(e){v11Error(e);}}
-async function v11Rename(id){if(!v11Main())return;const p=people.find(x=>x.uid===id);if(!p)return;const n=prompt('新顯示名稱（登入帳號不變）',p.name);if(n===null)return;try{if(!n.trim()||n.trim().length>40)throw Error('名稱限1–40字');await v11Set('guildV11/aliases/'+id,n.trim());members();}catch(e){v11Error(e);}}
+
+// V0.14.1: only repair existing scores' official display names. Score and record time are never sent.
+let v141SyncBusy=false;
+function v141CanSync(owner){return !!owner&&v11Active&&v11Main()&&current?.uid===owner&&!r127Visitor&&!v11Revoked[owner]&&cloud?.auth?.currentUser?.uid===owner}
+async function v141SyncOne(id,name,owner){
+ const result={updated:0,failed:0};
+ if(typeof name!=='string'||!name.trim()||name.length>40)return result;
+ for(const game of ['exorcist','booompie']){
+  if(!v141CanSync(owner)){result.failed++;continue}
+  try{
+   const path='guildArcadeV01/'+game+'/scores/'+id,row=await v11Get(path);
+   if(!row||row.name===name)continue;
+   if(!v141CanSync(owner)){result.failed++;continue}
+   await cloud.dbApi.update(v11Ref(path),{name});result.updated++;
+  }catch(e){result.failed++;console.warn('Arcade name sync failed',e?.code||e?.message)}
+ }
+ return result;
+}
+async function v141SyncAll(){
+ const owner=current?.uid;
+ if(!v141CanSync(owner)||v141SyncBusy)return;
+ v141SyncBusy=true;const button=$('v141-sync-names');if(button){button.disabled=true;button.textContent='同步中…'}
+ try{
+  const aliases=await v11Get('guildV11/aliases')||{};let updated=0,failed=0;
+  for(const [id,name] of Object.entries(aliases)){
+   if(!v141CanSync(owner))return;
+   if(v11Revoked[id]||!people.some(p=>p.uid===id))continue;
+   const result=await v141SyncOne(id,name,owner);updated+=result.updated;failed+=result.failed;
+  }
+  if(v141CanSync(owner))alert('街機名稱同步完成：更新 '+updated+' 筆。'+(failed?' '+failed+' 筆尚未同步，請稍後重試。':''));
+ }catch(e){if(v141CanSync(owner))alert('街機名稱同步失敗，請稍後重試。');console.warn('Arcade name sync unavailable',e?.code||e?.message)}
+ finally{v141SyncBusy=false;if(button?.isConnected){button.disabled=false;button.textContent='同步街機名稱'}}
+}
+
+async function v11Rename(id){if(!v11Main())return;const p=people.find(x=>x.uid===id);if(!p)return;const n=prompt('新顯示名稱（登入帳號不變）',p.name);if(n===null)return;try{if(!n.trim()||n.trim().length>40)throw Error('名稱限1–40字');const owner=current.uid,name=n.trim();await v11Set('guildV11/aliases/'+id,name);if(!v141CanSync(owner))return;const result=await v141SyncOne(id,name,owner);if(!v141CanSync(owner))return;members();if(result.failed)alert('公會名稱已修改，部分街機紀錄尚未同步。請稍後使用「同步街機名稱」。');}catch(e){v11Error(e);}}
 async function v11Remove(id){if(!v11Main()||defaults.some(d=>d.uid===id)||!confirm('撤銷角色及權限？歷史紀錄保留。'))return;try{await v11Update({['revoked/'+id]:true,['access/'+id]:null,['aliases/'+id]:null});await cloud.dbApi.update(v11Ref('guildV09'),{['codes/'+id]:null,['profiles/'+id]:null,['presence/'+id]:null});members();}catch(e){v11Error(e);}}
 /* Resolve the current handlers at click time. Map buttons were created before the collaboration layer. */
 for(const [dest,action,fn] of [['quest','閱讀任務',()=>board()],['storage','整理物品',()=>warehouse()],['archive','整理卷宗',()=>archiveRoom()]]){
