@@ -63,7 +63,7 @@ function v141CanSync(owner){return !!owner&&v11Active&&v11Main()&&current?.uid==
 async function v141SyncOne(id,name,owner){
  const result={updated:0,failed:0};
  if(typeof name!=='string'||!name.trim()||name.length>40)return result;
- for(const game of ['exorcist','booompie']){
+ for(const game of ['exorcist','booompie','pizzaboy']){
   if(!v141CanSync(owner)){result.failed++;continue}
   try{
    const path='guildArcadeV01/'+game+'/scores/'+id,row=await v11Get(path);
@@ -100,3 +100,4 @@ for(const [dest,action,fn] of [['quest','閱讀任務',()=>board()],['storage','
 const v11OrigArchive=archiveRoom;
 archiveRoom=function(){v11OrigArchive();if(v11Active&&v11Main()&&$('archiveList')){const b=document.createElement('button');b.textContent='立即清除七天前紀錄';b.onclick=v11Prune; $('archiveList').before(b);}};
 async function v11Prune(){if(!v11Main()||!confirm('清除七天以前的活動紀錄？')||!confirm('此操作無法復原，確認執行？'))return;try{const cutoff=Date.now()-604800000;await cloud.dbApi.runTransaction(v11Ref('guildV08/audit7'),raw=>raw===null?undefined:JSON.stringify(JSON.parse(raw).filter(x=>typeof x.time!=='number'||x.time>=cutoff)),{applyLocally:false});const a=await v11Get('guildV09/activity')||{},changes={};for(const [u,rows] of Object.entries(a))for(const [i,x] of Object.entries(rows||{}))if(typeof x.time==='number'&&x.time<cutoff)changes[u+'/'+i]=null;if(Object.keys(changes).length)await cloud.dbApi.update(v11Ref('guildV09/activity'),changes);archiveRoom();}catch(e){v11Error(e);}}
+
