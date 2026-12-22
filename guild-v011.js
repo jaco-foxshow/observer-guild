@@ -28,7 +28,7 @@ applyField=function(k,v){if(v11Active&&k==='tasks'){v11LegacyTasks=v;return;}if(
 const v11OrigViews=applyViews;
 applyViews=function(){if(!v11Active)return v11OrigViews();if(!admin())events=me.code?calendarText:calendarFlags;v11SyncTasks();};
 const v11OrigPublish=publishViews;
-publishViews=async function(){if(!v11Active)return v11OrigPublish();if(!admin()||!current)return;const data=await v11Get('guildV08'),es=JSON.parse(data?.events||'{}'),flags={},announcements={};for(const [k,v] of Object.entries(es))if(v){flags[k]=true;announcements[k]=v;}await cloud.dbApi.update(v11Ref('guildV09'),{announcementFlags:flags,announcements});};
+publishViews=async function(){if(!v11Active)return v11OrigPublish();if(!admin()||!current)return;const data=await v11Get('guildV08/events'),es=JSON.parse(data||'{}'),flags={},announcements={};for(const [k,v] of Object.entries(es))if(v){flags[k]=true;announcements[k]=v;}await cloud.dbApi.update(v11Ref('guildV09'),{announcementFlags:flags,announcements});};
 const v11OrigCloudSave=cloudSave;
 cloudSave=function(full,value){if(v11Active&&['tasks','stock7'].includes(full.slice(key.length)))return;return v11OrigCloudSave(full,value);};
 const v11OrigShared=connectShared;
@@ -100,4 +100,5 @@ for(const [dest,action,fn] of [['quest','閱讀任務',()=>board()],['storage','
 const v11OrigArchive=archiveRoom;
 archiveRoom=function(){v11OrigArchive();if(v11Active&&v11Main()&&$('archiveList')){const b=document.createElement('button');b.textContent='立即清除七天前紀錄';b.onclick=v11Prune; $('archiveList').before(b);}};
 async function v11Prune(){if(!v11Main()||!confirm('清除七天以前的活動紀錄？')||!confirm('此操作無法復原，確認執行？'))return;try{const cutoff=Date.now()-604800000;await cloud.dbApi.runTransaction(v11Ref('guildV08/audit7'),raw=>raw===null?undefined:JSON.stringify(JSON.parse(raw).filter(x=>typeof x.time!=='number'||x.time>=cutoff)),{applyLocally:false});const a=await v11Get('guildV09/activity')||{},changes={};for(const [u,rows] of Object.entries(a))for(const [i,x] of Object.entries(rows||{}))if(typeof x.time==='number'&&x.time<cutoff)changes[u+'/'+i]=null;if(Object.keys(changes).length)await cloud.dbApi.update(v11Ref('guildV09/activity'),changes);archiveRoom();}catch(e){v11Error(e);}}
+
 
