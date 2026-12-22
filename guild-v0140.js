@@ -89,3 +89,10 @@ r0140Style.textContent='.r0140-grid{display:grid;grid-template-columns:repeat(2,
 document.head.append(r0140Style);
 const r0140ArchiveOriginal=archiveRoom;
 archiveRoom=function(){const result=r0140ArchiveOriginal();if(r0140Allowed()&&$('archiveList')&&!$('r0140-open')){const b=document.createElement('button');b.id='r0140-open';b.textContent='訪客統計';b.onclick=r0140OpenStats;$('archiveList').before(b)}return result};
+
+
+/* V0.14.5: only user movement / foreground visibility activates scoped feeds. */
+const r145OriginalPlace=place;
+place=function(){const result=r145OriginalPlace();window.r0145RankSync?.();c128ReminderStart();return result};
+const r145OriginalOpen=open;
+open=function(...args){const result=r145OriginalOpen(...args);c128ReminderStart();return result};
