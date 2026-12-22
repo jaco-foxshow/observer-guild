@@ -63,7 +63,7 @@ function v141CanSync(owner){return !!owner&&v11Active&&v11Main()&&current?.uid==
 async function v141SyncOne(id,name,owner){
  const result={updated:0,failed:0};
  if(typeof name!=='string'||!name.trim()||name.length>40)return result;
- for(const game of ['exorcist','booompie','pizzaboy']){
+ for(const game of ['exorcist','booompie','pizzaboy','bakifour']){
   if(!v141CanSync(owner)){result.failed++;continue}
   try{
    const path='guildArcadeV01/'+game+'/scores/'+id,row=await v11Get(path);
