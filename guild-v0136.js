@@ -23,8 +23,10 @@ nodes.arcadeExorcist=[arcadeX(slots[0][0]),standY];
 nodes.arcadeBooompie=[arcadeX(slots[1][0]),standY];
 nodes.arcadePizzaBoy=[arcadeX(slots[2][0]),standY];
 nodes.arcadeBakiFour=[arcadeX(slots[3][0]),standY];
+// Training room entrance: open floor to the left of the training dummy.
+nodes.arcadeTraining=[arcadeX(47),arcadeY(76)];
 // Access the front walkway via the left side, never through the machines.
-edges.push(['labDoor','arcadeAisle'],['arcadeAisle','arcadeExorcist'],['arcadeAisle','arcadeBooompie'],['arcadeExorcist','arcadeBooompie'],['arcadeBooompie','arcadePizzaBoy'],['arcadePizzaBoy','arcadeBakiFour']);
+edges.push(['labDoor','arcadeAisle'],['arcadeAisle','arcadeExorcist'],['arcadeAisle','arcadeBooompie'],['arcadeExorcist','arcadeBooompie'],['arcadeBooompie','arcadePizzaBoy'],['arcadePizzaBoy','arcadeBakiFour'],['arcadeAisle','arcadeTraining']);
 const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='opener';link.title='驅魔人－帝獄';link.setAttribute('aria-label','遊玩驅魔人－帝獄（另開視窗）');link.style.cssText='position:absolute;pointer-events:auto;left:'+slots[0][0]+'%;top:'+slots[0][1]+'%;width:19%;aspect-ratio:2/3;transform:translate(-50%,-50%);display:block';const fitCabinet=(anchor,img,box)=>{const [x,y,w,h]=box;const frame=document.createElement('span');frame.style.cssText='position:absolute;inset:0;display:block;pointer-events:none;z-index:0';img.style.cssText=`position:absolute;display:block;width:auto;height:${img.naturalHeight/h*100}%;top:${-y/h*100}%;left:50%;transform:translateX(-${(x+w/2)/img.naturalWidth*100}%);pointer-events:none`;frame.append(img);anchor.append(frame)};const mountCabinet=(anchor,file,label,box)=>{
  const fallback=document.createElement('span');fallback.textContent=label;fallback.style.cssText='position:absolute;inset:0;display:grid;place-items:center;box-sizing:border-box;border:1px solid #987044;border-radius:6px;background:#202936;color:#f4e2b9;text-align:center;font-size:clamp(4px,.85vw,12px);line-height:1.25;padding:2px;pointer-events:none';
  anchor.dataset.cabinetState='loading';anchor.append(fallback);
@@ -37,7 +39,7 @@ mountCabinet(link,'exorcist-cabinet.webp','驅魔人',[23,1,106,159]);const bubb
   bubble.textContent='靠近更新';bubble.title=title+'：靠近街機區更新';
   const suspend=()=>{epoch++;stop?.();stop=null;connecting=false;if(lastLabel!==null){bubble.textContent=lastLabel;bubble.title=lastTitle+'（靠近更新）'}};
   const fail=()=>{retryAt=Date.now()+60000;suspend();if(lastLabel===null)bubble.textContent='排行榜未連線';bubble.title=title+'：暫時無法讀取，靠近或返回重試'};
-  const refresh=async()=>{if(!nearArcade()){if(stop||connecting)suspend();return}if(stop||connecting||Date.now()<retryAt)return;
+  const refresh=async(force=false)=>{if(!nearArcade()){if(stop||connecting)suspend();return}if(force===true&&!connecting){if(stop)suspend();retryAt=0}if(stop||connecting||Date.now()<retryAt)return;
    connecting=true;const t=++epoch;if(lastLabel===null)bubble.textContent='排行榜連線中';
    try{await initCloud();if(t!==epoch||!nearArcade())return;
     const {db,dbApi}=cloud,q=dbApi.query(dbApi.ref(db,'guildArcadeV01/'+game+'/scores'),dbApi.orderByChild('score'),dbApi.limitToLast(10));
@@ -67,7 +69,12 @@ const remapFullRoom=()=>{
  nodes.labApproach=pt(1280,230);remove('baseRight','labDoor');edges.push(['baseRight','labApproach'],['labApproach','labDoor']);
  place();
 };
-layer.append(link);scene.append(layer);old.hidden=true;old.style.display='none';
+layer.append(link);
+const roomSign=document.createElement('button');roomSign.type='button';roomSign.textContent='訓練室';roomSign.setAttribute('aria-label','訓練室（前往木樁旁並更新排行榜）');roomSign.title='訓練室｜靠近木樁並更新排行榜';roomSign.dataset.dest='arcadeTraining';
+roomSign.style.cssText='position:absolute;pointer-events:auto;left:38%;top:77%;width:27%;height:6.8%;transform:translate(-50%,-50%);padding:0;display:grid;place-items:center;box-sizing:border-box;border:1px solid #aa8857;border-radius:4px;background:linear-gradient(#614d38,#362a29);color:#ffe5ad;text-shadow:0 1px #1e1719;font:bold clamp(6px,1vw,14px) serif;white-space:nowrap;box-shadow:0 1px 3px #12101888;z-index:2';
+let lastManualRank=0;
+roomSign.addEventListener('click',()=>{if(!current){login();return}r0140TrackClick('arcadeRoom');move('arcadeTraining','前往訓練室');const now=Date.now();const force=now-lastManualRank>=3000;if(force)lastManualRank=now;window.r0145RankSync?.(force)});
+layer.append(roomSign);scene.append(layer);old.hidden=true;old.style.display='none';
 // Background and machines load independently. A failed background keeps all links usable.
 const roomReady=async()=>{
  const room=await loadArt('basement-arcade.png');
@@ -89,7 +96,7 @@ roomReady().catch(()=>{if(layer.dataset.arcadeRoom==='loading'){layer.style.back
  const pizzaLink=document.createElement('a');pizzaLink.href='https://jaco-foxshow.github.io/observer-arcade/PIZZA-BOY-v0.1.13-GitHub-Pages/?v=0142';pizzaLink.target='_blank';pizzaLink.rel='noopener noreferrer';pizzaLink.title='披薩小弟：美食星人歷險記';pizzaLink.setAttribute('aria-label','遊玩披薩小弟（另開視窗）');pizzaLink.style.cssText=link.style.cssText;pizzaLink.style.left=slots[2][0]+'%';pizzaLink.style.top=slots[2][1]+'%';mountCabinet(pizzaLink,'pizzaboy-cabinet.webp','披薩小弟',[17,1,213,357]);
  const pizzaBubble=document.createElement('span');pizzaBubble.style.cssText=bubble.style.cssText;pizzaBubble.textContent='排行榜連線中';pizzaBubble.title='披薩小弟雲端排行榜';pizzaLink.append(pizzaBubble);layer.append(pizzaLink);
  registerRank(pizzaBubble,'pizzaboy','披薩小弟雲端排行榜',s=>'★ $'+s.toLocaleString('zh-TW'));
- pizzaLink.addEventListener('click',()=>{if(current)move('arcadePizzaBoy','遊玩披薩小弟');});
+ pizzaLink.addEventListener('click',()=>{if(current)move('arcadePizzaBoy','遊玩披薩小弟');r0140TrackClick('pizzaboy')});
 }
 
  // BAKI × FOUR: fourth cabinet; encoded score preserves stage-first, time-second order.
@@ -98,10 +105,10 @@ roomReady().catch(()=>{if(layer.dataset.arcadeRoom==='loading'){layer.style.back
  const bakiBubble=document.createElement('span');bakiBubble.style.cssText=bubble.style.cssText;bakiBubble.textContent='排行榜連線中';bakiBubble.title='巴奇 × 四號雲端排行榜';bakiLink.append(bakiBubble);layer.append(bakiLink);
  const scoreLabel=s=>{const n=100000000,stage=Math.floor(s/n),t=n-1-s%n;return stage+'關 '+Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10};
  registerRank(bakiBubble,'bakifour','巴奇 × 四號雲端排行榜',scoreLabel,s=>Number.isSafeInteger(s)&&s>=100000000&&s<=999999999999);
- bakiLink.addEventListener('click',()=>{if(current)move('arcadeBakiFour','遊玩巴奇 × 四號')});
+ bakiLink.addEventListener('click',()=>{if(current)move('arcadeBakiFour','遊玩巴奇 × 四號');r0140TrackClick('bakifour')});
 }
 // Movement and visibility trigger subscriptions; refresh on return from a game, not continual background reads.
- window.r0145RankSync=()=>{for(const refresh of rankBoards)refresh()};
+ window.r0145RankSync=(force=false)=>{for(const refresh of rankBoards)refresh(force===true)};
  window.addEventListener('focus',window.r0145RankSync);
  window.addEventListener('pageshow',window.r0145RankSync);
  document.addEventListener('visibilitychange',window.r0145RankSync);
